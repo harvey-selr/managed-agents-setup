@@ -58,9 +58,21 @@ Environment ID: `{{env_id}}`
 
 ## Cost guardrails (mandatory)
 
-- **Daily cost monitor**: cron'd via `daily-cost-monitor.py`, emails or Telegrams the user if any agent exceeds {{cost_cap}}/day
-- **Kill switch**: one bash command pauses an agent without deleting it. Re-enable by removing the pause flag in the Anthropic console
-- **Cost cap suggestion**: $5/day starter, scale based on usage; tune in `daily-cost-monitor.py` constants
+- **Cost cap**: $5/day starter, scale based on usage. Tune in `daily-cost-monitor.py` constants.
+- **How to check cost**:
+  - Local: `python3 ~/.claude/skills/managed-agents-setup/scripts/daily-cost-monitor.py` (parses Claude Code JSONL logs)
+  - Authoritative: Anthropic Usage and Cost API — `GET /v1/organizations/cost_report` returns service-level USD breakdown by workspace/description (verified 2026, see <https://platform.claude.com/docs/en/build-with-claude/usage-cost-api>)
+- **If cost spikes**: pause the offender immediately — `bash ~/.claude/skills/managed-agents-setup/scripts/killswitch.sh <agent-id>`. Re-enable later via the Anthropic console.
+- **Daily cost monitor**: cron'd via `daily-cost-monitor.py`, alerts if any agent exceeds {{cost_cap}}/day.
+
+## Advanced observability (optional, for 3+ agents)
+
+The built-in monitor is fine for 1-3 agents. If you're running more or want graphs:
+
+- **claude-code-otel** (<https://github.com/ColeMurray/claude-code-otel>) — full OTEL stack: Grafana dashboards, Prometheus metrics, distributed tracing for Claude Code usage and cost.
+- **agent-observability** (<https://github.com/nexus-labs-automation/agent-observability>) — Claude Code plugin specifically for multi-agent fleets: LLM tracing, tool calls, cost tracking with per-agent attribution.
+
+Pick whichever integrates with your existing dashboarding tooling. The local monitor + cost_report API is enough for most workshop attendees — only step up if you have multi-agent orchestration in production.
 
 ## Next session
 

@@ -1,6 +1,6 @@
 ---
 name: managed-agents-setup
-description: Zero-to-production Anthropic Managed Agents + Routines setup. Takes a non-technical business owner from "I have an Anthropic account" to a running cloud agent with scheduled tasks, vault-backed MCP credentials, kill switch and cost monitor — without typing a command. Auto-invoke on phrases like "set up Anthropic agents", "deploy a Claude agent", "build me a managed agent", "create a routine". Pairs with /ai-ops-architect (orchestrator picks the preset) and /n8n (workflow runtime sister skill).
+description: Zero-to-production Anthropic Managed Agents + Routines setup. Takes a non-technical business owner from "I have an Anthropic account" to a running cloud agent with scheduled tasks, vault-backed MCP credentials, kill switch and cost monitor — without typing a command. Auto-invoke on phrases like "set up Anthropic agents", "deploy a Claude agent", "build me a managed agent", "create a routine", "schedule a Claude task", "make Claude check X every morning", "I want a cloud agent that runs by itself". Pairs with /ai-ops-architect (orchestrator picks the preset) and /n8n (workflow runtime sister skill).
 ---
 
 # Managed Agents Setup
@@ -106,6 +106,9 @@ Full version: `references/connector-strategy.md`.
 - **"Make a Claude bot for me"** → refuse without a north-star outcome. Send to `/ai-ops-architect`.
 - **Anything Xero in n8n** → hard refuse, route to server scripts + Xero MCP.
 - **"Skip the cost monitor"** → refuse. Mandatory.
+- **"Skip the kill switch"** → refuse. Mandatory.
+- **"Just give me the deploy instructions, I'll run them later"** → refuse for monitors / watchdogs / alerters per `feedback_deploy_monitors_live.md`. Deploy live to AWS with cron + Telegram wired in this session, or don't ship. Instructions ≠ delivered build.
+- **"Hardcode this venue/price/date"** without an explicit source → hard refuse per `feedback_never_fabricate_facts.md`. Mark TBC and ask.
 
 ## State
 
