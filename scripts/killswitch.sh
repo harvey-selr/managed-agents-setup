@@ -9,6 +9,27 @@
 #   killswitch.sh --nuke       # DANGEROUS: archives all agents + envs + vaults too
 set -euo pipefail
 
+# Optional: scope to a single agent ID. Without --agent, all running sessions interrupt.
+TARGET_AGENT=""
+PARSED_ARGS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --agent) TARGET_AGENT="$2"; shift 2 ;;
+        --) shift; while [[ $# -gt 0 ]]; do PARSED_ARGS+=("$1"); shift; done ;;
+        *) PARSED_ARGS+=("$1"); shift ;;
+    esac
+done
+set -- "${PARSED_ARGS[@]}"
+# If a positional agent ID was given (legacy handoff syntax), treat as --agent
+if [[ -z "$TARGET_AGENT" && -n "${1:-}" && "$1" =~ ^agent_ ]]; then
+    TARGET_AGENT="$1"
+    shift
+fi
+if [[ -n "$TARGET_AGENT" ]]; then
+    echo "killswitch: scoped to agent $TARGET_AGENT"
+    export TARGET_AGENT
+fi
+
 # Parse args FIRST so --help works without ANTHROPIC_API_KEY set
 MODE="interrupt"
 case "${1:-}" in

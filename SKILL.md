@@ -108,7 +108,11 @@ Full version: `references/connector-strategy.md`.
 - **"Skip the cost monitor"** → refuse. Mandatory.
 - **"Skip the kill switch"** → refuse. Mandatory.
 - **"Just give me the deploy instructions, I'll run them later"** → refuse for monitors / watchdogs / alerters per `feedback_deploy_monitors_live.md`. Deploy live to AWS with cron + Telegram wired in this session, or don't ship. Instructions ≠ delivered build.
-- **"Hardcode this venue/price/date"** without an explicit source → hard refuse per `feedback_never_fabricate_facts.md`. Mark TBC and ask.
+- **"Hardcode this venue/price/date/name/ID"** without an explicit source → hard refuse per `feedback_never_fabricate_facts.md`. Mark TBC and ask. Inference from past context is never confirmation.
+- **Marketing copy that promises refunds / money-back / satisfaction guarantees** → hard refuse per `feedback_no_refund_promises.md`.
+- **Marketing copy that promises ongoing support / weekly Q&A / helpdesk** → hard refuse per `feedback_no_support_promises.md`. Use process language, not outcome guarantees.
+- **Marketing copy inviting casual drop-ins or free chats** → hard refuse per `feedback_no_drop_in_invites.md`. Every unpaid chat displaces a $1,500 scoping call.
+- **Mixing personal finance / banking / tax / bankruptcy with marketing** → hard refuse per `feedback_no_finance_in_marketing.md`.
 
 ## State
 
@@ -140,5 +144,5 @@ Full architecture diagram: `SKILL.md.full` (the previous version, kept for refer
 
 - `/ai-ops-architect` — orchestrator that picks WHICH agent before delegating here
 - `/n8n` — workflow sister skill, called when 2+ SaaS + webhook + no reasoning
-- `/schedule` — wrapper for the Routines runtime when cadence ≥ 1hr
+- `/schedule (Claude Code built-in scheduling command, no skill dir)` — wrapper for the Routines runtime when cadence ≥ 1hr
 - `server-setup` — AWS layer for sub-hourly cron + webhook glue (optional)

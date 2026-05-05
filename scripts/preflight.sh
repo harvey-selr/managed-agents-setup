@@ -72,6 +72,27 @@ fi
 
 cat <<JSON
 {
+
+# API key validity probe (5s timeout, marks key invalid/offline/quota in JSON)
+KEY_VALID="unknown"
+KEY_ERROR=""
+if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
+    HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 \
+        -H "x-api-key: $ANTHROPIC_API_KEY" \
+        -H "anthropic-version: 2023-06-01" \
+        https://api.anthropic.com/v1/models 2>/dev/null || echo "000")
+    case "$HTTP_CODE" in
+        200) KEY_VALID="true" ;;
+        401|403) KEY_VALID="false"; KEY_ERROR="invalid" ;;
+        429) KEY_VALID="false"; KEY_ERROR="quota" ;;
+        000) KEY_VALID="false"; KEY_ERROR="offline" ;;
+        *) KEY_VALID="false"; KEY_ERROR="http_$HTTP_CODE" ;;
+    esac
+fi
+export KEY_VALID KEY_ERROR
+
+  "anthropic_key_valid": "${KEY_VALID}",
+  "anthropic_key_error": "${KEY_ERROR}",
   "anthropic_key_present": $anthropic_key_present,
   "ant_cli_installed": $ant_cli_installed,
   "python3_installed": $python3_installed,
