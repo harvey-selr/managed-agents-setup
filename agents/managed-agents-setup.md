@@ -84,3 +84,17 @@ No emojis, no spinners, no recap. Stop on success.
 - `/n8n` — sister skill for the workflow runtime; route there when a workflow (not an agent) is the right shape
 - `/schedule` — when the cadence is hourly+ and a Routine is the right runtime
 - `server-setup` — the AWS glue layer; agents-cc on the server pairs with managed agents for sub-hourly triggers
+
+## On first invocation in a session
+
+Before Phase 0, check whether `~/.claude/skills/managed-agents-setup/.state/splash-shown` exists.
+
+If NOT:
+1. Print `~/.claude/skills/managed-agents-setup/references/splash.md` verbatim
+2. Wait for user response: "yes" / "show me presets" / "what does it cost"
+3. Branch:
+   - "yes" / "ready" → `mkdir -p ~/.claude/skills/managed-agents-setup/.state && touch ~/.claude/skills/managed-agents-setup/.state/splash-shown` then Phase 0
+   - "show me presets" → load `references/business-outcome-presets.json`, list the 35 by vertical, re-prompt
+   - "what does it cost" → load `references/cost-calculator.md`, walk through, re-prompt
+
+If `.state/splash-shown` exists, skip — go straight to Phase 0.

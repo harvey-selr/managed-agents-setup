@@ -11,6 +11,17 @@ Usage:
 Env:
   ANTHROPIC_API_KEY — required.
 """
+
+# Per-client namespacing: --client=<slug> writes IDs under ~/.claude/managed-agents/<slug>/
+import argparse, os
+_ap = argparse.ArgumentParser(add_help=False)
+_ap.add_argument("--client", default=os.environ.get("CLIENT_SLUG", ""))
+_known, _rest = _ap.parse_known_args()
+import sys; sys.argv = [sys.argv[0]] + _rest
+CLIENT_SLUG = _known.client
+MA_BASE = os.path.expanduser(f"~/.claude/managed-agents/{CLIENT_SLUG}" if CLIENT_SLUG else "~/.claude/managed-agents")
+os.makedirs(MA_BASE, exist_ok=True)
+
 import argparse
 import json
 import os

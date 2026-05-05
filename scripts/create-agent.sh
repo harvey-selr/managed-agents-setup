@@ -4,6 +4,21 @@
 # Presets defined in references/agent-templates.json.
 set -euo pipefail
 
+# Per-client namespacing: --client=<slug> writes IDs under ~/.claude/managed-agents/<slug>/
+# (P0.5 fix — multi-tenant agency was overwriting state per client)
+CLIENT_SLUG="${CLIENT_SLUG:-}"
+PARSED=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --client) CLIENT_SLUG="$2"; shift 2 ;;
+        --client=*) CLIENT_SLUG="${1#--client=}"; shift ;;
+        *) PARSED+=("$1"); shift ;;
+    esac
+done
+set -- "${PARSED[@]}"
+MA_BASE="${HOME}/.claude/managed-agents${CLIENT_SLUG:+/$CLIENT_SLUG}"
+mkdir -p "$MA_BASE"
+
 PRESET="${1:-general}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE_FILE="$SCRIPT_DIR/../references/agent-templates.json"
