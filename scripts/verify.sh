@@ -8,7 +8,10 @@
 #   AC5: SKILL.md + driver agent + INSTALL + plugin manifest + handoff template all present
 set -uo pipefail
 
-ROOT="$HOME/.claude/skills/managed-agents-setup"
+# Resolve ROOT from this script's location so verify works whether the skill
+# is installed at ~/.claude/skills/... or cloned into an arbitrary directory.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PASS=0
 FAIL=0
 WARN=0
