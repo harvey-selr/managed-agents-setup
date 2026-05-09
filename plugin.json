@@ -2,10 +2,10 @@
   "name": "managed-agents-setup",
   "version": "1.0.0",
   "description": "Zero-to-production Anthropic Managed Agents + Routines setup. Pairs with /ai-ops-architect (orchestrator) and /n8n (workflow runtime).",
-  "author": "luke-selrai",
+  "author": "lukeselr",
   "repository": {
     "type": "git",
-    "url": "https://github.com/luke-selrai/managed-agents-setup.git",
+    "url": "https://github.com/lukeselr/managed-agents-setup.git",
     "private": true
   },
   "license": "UNLICENSED",

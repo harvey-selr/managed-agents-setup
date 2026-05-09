@@ -1,6 +1,6 @@
 # Installing managed-agents-setup
 
-> Private skill. Pairs with `/ai-ops-architect` and `/n8n`. Together: a workshop attendee gets from "I have a business" to "agents and workflows running" without typing a command.
+> Public skill. Pairs with `/ai-ops-architect` and `/n8n`. Together: a workshop attendee gets from "I have a business" to "agents and workflows running" without typing a command.
 
 ## What you get
 
@@ -22,7 +22,7 @@
 
 ```bash
 # Clone (private repo — gh handles auth)
-gh repo clone luke-selrai/managed-agents-setup ~/.claude/skills/managed-agents-setup
+gh repo clone lukeselr/managed-agents-setup ~/.claude/skills/managed-agents-setup
 
 # Make scripts executable
 chmod +x ~/.claude/skills/managed-agents-setup/scripts/*.sh
