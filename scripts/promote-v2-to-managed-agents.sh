@@ -14,8 +14,33 @@ set -uo pipefail
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
 
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/clawd-key.pem}"
-SSH_HOST="${SSH_HOST:-ubuntu@15.134.37.81}"
+# This script is OPTIONAL. It reads CLAUDE.md files for "v2" agents from your
+# existing server and promotes each to a Managed Agent. Skip it if you have no
+# v2 agents on a server (i.e. you didn't previously run server-setup).
+SERVER_HOST="${MANAGED_AGENTS_SERVER_HOST:-}"
+SERVER_USER="${MANAGED_AGENTS_SERVER_USER:-ubuntu}"
+SSH_KEY="${MANAGED_AGENTS_SSH_KEY:-${SSH_KEY:-}}"
+
+if [[ -z "${SSH_HOST:-}" && -n "$SERVER_HOST" ]]; then
+  SSH_HOST="${SERVER_USER}@${SERVER_HOST}"
+fi
+
+if [[ -z "${SSH_HOST:-}" || -z "$SSH_KEY" ]]; then
+  cat >&2 <<MSG
+[skip] promote-v2-to-managed-agents.sh is the optional add-on that reads "v2"
+       agent CLAUDE.md files from your existing Ubuntu server and re-creates
+       each as a Managed Agent. To run it, set:
+
+         export MANAGED_AGENTS_SERVER_HOST=<your-server-ip-or-hostname>
+         export MANAGED_AGENTS_SERVER_USER=ubuntu          # or your SSH user
+         export MANAGED_AGENTS_SSH_KEY=\$HOME/.ssh/<your-key>.pem
+
+       (Claude: only run this for users who already have ~/agents-v2/agents/*
+        on a remote server. Most workshop attendees should skip it.)
+MSG
+  exit 0
+fi
+
 SSH_CMD="ssh -o BatchMode=yes -i $SSH_KEY $SSH_HOST"
 
 STATE_DIR="$HOME/.claude/managed-agents"

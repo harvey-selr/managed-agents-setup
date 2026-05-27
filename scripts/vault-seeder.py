@@ -42,10 +42,23 @@ BETA = "managed-agents-2026-04-01"
 STATE_DIR = pathlib.Path.home() / ".claude" / "managed-agents"
 STATE_DIR.mkdir(parents=True, exist_ok=True)
 
+# n8n is per-user — every n8n.cloud install has its own subdomain. The user
+# either passes their full host via the N8N_INSTANCE_HOST env var, or this
+# placeholder lands in the vault and the user updates it once via the Anthropic
+# console (or re-runs this script with the env var set).
+#
+# Claude (if you are driving this): before running vault-seeder, ASK the user:
+# "Do you have an n8n cloud instance? If yes, what's the subdomain — e.g. for
+# https://acme.app.n8n.cloud paste 'acme.app.n8n.cloud'." Then export it:
+#   export N8N_INSTANCE_HOST=acme.app.n8n.cloud
+# If the user has no n8n, skip the N8N_API_KEY env var entirely.
+N8N_HOST = os.environ.get("N8N_INSTANCE_HOST", "<your-n8n-subdomain>.app.n8n.cloud")
+N8N_MCP_URL = f"https://{N8N_HOST}/mcp"
+
 # Map env var name -> (MCP server URL, auth type, credential display name)
 # Multiple env vars can point to the same URL — vault-seeder dedupes by URL so
-# whichever one is populated wins. This makes the seeder tolerant of varied naming
-# conventions (Luke's server uses HIGHLEVEL_TOKEN; others use GHL_API_KEY).
+# whichever one is populated wins. This makes the seeder tolerant of varied
+# naming conventions (some setups use HIGHLEVEL_TOKEN; others use GHL_API_KEY).
 MAPPINGS = {
     # GoHighLevel aliases
     "GHL_API_KEY":           ("https://services.leadconnectorhq.com/mcp/",            "static_bearer", "GoHighLevel"),
@@ -72,7 +85,7 @@ MAPPINGS = {
     # Hubstaff / Xero / n8n
     "HUBSTAFF_API_TOKEN":    ("https://mcp.hubstaff.com",               "static_bearer", "Hubstaff"),
     "XERO_ACCESS_TOKEN":     ("https://mcp.xero.com",                   "static_bearer", "Xero"),
-    "N8N_API_KEY":           ("https://selrai.app.n8n.cloud/mcp",       "static_bearer", "n8n"),
+    "N8N_API_KEY":           (N8N_MCP_URL,                              "static_bearer", "n8n"),
     # GitHub
     "GITHUB_TOKEN":          ("https://api.githubcopilot.com/mcp/",     "static_bearer", "GitHub"),
     # Rube / Composio — "one connection, 500+ services" meta-MCP.

@@ -95,7 +95,7 @@ Your Server (EC2 via server-setup)
 
 ## Audience
 
-- **Luke's stack**: deep integration with EC2 agents-cc + Supabase + GHL + Obsidian/board/memory sync
+- **Server-paired operators**: deep integration with an EC2 `agents-cc` box + Supabase + GHL + Obsidian/board/memory sync (optional — see `scripts/README.md` for the env vars that gate the server-glue scripts)
 - **Workshop attendees**: `install-everything.sh` is the entry point, `rube-universal` is the default agent, business-outcome-presets are the selling point
 
 Built 2026-04-23. See `SKILL.md` for full phase-by-phase installer guide.

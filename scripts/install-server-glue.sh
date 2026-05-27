@@ -1,10 +1,53 @@
 #!/usr/bin/env bash
 # install-server-glue.sh — Install FastAPI webhook + cron + Telegram glue on the
-# existing server-setup EC2 box. Replaces what a platform like n8n would do.
+# user's existing server-setup EC2 (or any Ubuntu host with `~/agents-cc`).
+# Replaces what a platform like n8n would do.
+#
+# This is the OPTIONAL server-glue add-on. The rest of the kit works without it.
+# It requires the following env vars (set in the caller's shell or .env):
+#
+#   MANAGED_AGENTS_SERVER_HOST   — IP or hostname of the target server
+#   MANAGED_AGENTS_SERVER_USER   — SSH user (commonly "ubuntu")
+#   MANAGED_AGENTS_SSH_KEY       — path to the SSH private key
+#   ANTHROPIC_API_KEY            — your Anthropic API key (required for any agent call)
+#
+# Optional:
+#   WEBHOOK_PORT      (default 8080)
+#   WEBHOOK_SECRET    (default: random 16-byte hex generated here)
+#
+# Legacy aliases SSH_KEY and SSH_HOST are still honoured if set explicitly.
+
 set -euo pipefail
 
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/clawd-key.pem}"
-SSH_HOST="${SSH_HOST:-ubuntu@100.119.119.120}"
+# Resolve SSH target from env (new MANAGED_AGENTS_* names, falling back to legacy).
+SERVER_HOST="${MANAGED_AGENTS_SERVER_HOST:-}"
+SERVER_USER="${MANAGED_AGENTS_SERVER_USER:-ubuntu}"
+SSH_KEY="${MANAGED_AGENTS_SSH_KEY:-${SSH_KEY:-}}"
+
+if [[ -n "${SSH_HOST:-}" ]]; then
+  # Legacy single-string override (e.g. ubuntu@1.2.3.4) wins if set.
+  :
+elif [[ -n "$SERVER_HOST" ]]; then
+  SSH_HOST="${SERVER_USER}@${SERVER_HOST}"
+fi
+
+if [[ -z "${SSH_HOST:-}" || -z "$SSH_KEY" ]]; then
+  cat >&2 <<MSG
+[skip] install-server-glue.sh is the optional add-on that wires Managed Agents
+       into your existing Ubuntu server. To run it, set these env vars first:
+
+         export MANAGED_AGENTS_SERVER_HOST=<your-server-ip-or-hostname>
+         export MANAGED_AGENTS_SERVER_USER=ubuntu          # or your SSH user
+         export MANAGED_AGENTS_SSH_KEY=\$HOME/.ssh/<your-key>.pem
+         export ANTHROPIC_API_KEY=<your-anthropic-api-key>
+
+       (Claude: if you are driving this install, ask the user for the SSH host,
+        user, and key path before re-running. The rest of the kit works without
+        a server — skip this script entirely if the user has no VPS.)
+MSG
+  exit 0
+fi
+
 WEBHOOK_PORT="${WEBHOOK_PORT:-8080}"
 WEBHOOK_SECRET="${WEBHOOK_SECRET:-$(python3 -c 'import secrets; print(secrets.token_hex(16))')}"
 

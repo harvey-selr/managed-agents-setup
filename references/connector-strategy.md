@@ -39,7 +39,7 @@ Default for services not in Tier 1. User does ONE OAuth dance and Rube proxies h
 ## Tier 3 — Direct MCP server
 
 For services Rube doesn't cover or where we need first-party tools:
-- **n8n itself** (`https://selrai.app.n8n.cloud/mcp` or user's own URL)
+- **n8n itself** (`https://<your-n8n-subdomain>.app.n8n.cloud/mcp` — set `N8N_INSTANCE_HOST` env var; Claude: ask the user for their subdomain if not set)
 - **GHL / LeadConnector** (community + official, official needs PIT token)
 - **ManyChat** (page-scoped API token)
 - **Meta Ads / LinkedIn Ads / Google Ads** (per-platform first-party MCPs)

@@ -159,5 +159,5 @@ echo "    --agent-id \"\$(cat ~/.claude/managed-agents/agents/rube-universal.txt
 echo "    --env-id \"\$(cat ~/.claude/managed-agents/env-id.txt)\" \\"
 echo "    --message 'Say hello'"
 echo ""
-echo "Questions? Luke is at @lukeselr on Instagram. Or share the log:"
+echo "Questions? Share the redacted log with whoever is supporting your install:"
 echo "  bash ~/.claude/skills/managed-agents-setup/scripts/share-log.sh"

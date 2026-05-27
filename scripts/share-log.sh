@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # share-log.sh — Redact + upload install.log to a private gist, return a short ID.
-# Use when: install fails and user wants Luke to look at it.
+# Use when: install fails and you want to send a redacted log to whoever is
+# supporting this install (workshop facilitator, kit maintainer, internal ops).
 #
 # Output: short ID (e.g. "abc123") that maps to a private gist URL.
-# Support: Luke pastes the ID into `get-support-log.sh abc123` which resolves to the gist.
+# Support flow: the supporter pastes the ID into `get-support-log.sh abc123`
+# which resolves to the gist.
 set -euo pipefail
 
 LOG_FILE="${INSTALL_LOG_FILE:-$HOME/.claude/managed-agents/install.log}"
@@ -60,7 +62,7 @@ cat <<EOF
 [share] Short ID: $SHORT_ID
 [share] Full URL: $GIST_URL
 
-Send the short ID to Luke to get support.
+Send the short ID to whoever is supporting this install.
 EOF
 
 # Persist the ID locally

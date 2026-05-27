@@ -13,6 +13,10 @@ set -o pipefail
 
 KNOWN_SERVICES="ghl supabase meta manychat stripe telegram hubstaff xero notion composio openai n8n"
 
+# n8n is per-user. Set N8N_INSTANCE_HOST to your subdomain.app.n8n.cloud host
+# (or the equivalent self-hosted hostname). Placeholder is obvious if unset.
+N8N_HOST="${N8N_INSTANCE_HOST:-<your-n8n-subdomain>.app.n8n.cloud}"
+
 # Service → MCP URL (via case to avoid bash 3.2 assoc array requirement)
 mcp_url_for() {
   case "$1" in
@@ -27,7 +31,7 @@ mcp_url_for() {
     notion)   echo "https://mcp.notion.com/mcp" ;;
     composio) echo "https://backend.composio.dev/v3/mcp" ;;
     openai)   echo "https://mcp.openai.com" ;;
-    n8n)      echo "https://selrai.app.n8n.cloud/mcp" ;;
+    n8n)      echo "https://${N8N_HOST}/mcp" ;;
     *)        echo "" ;;
   esac
 }

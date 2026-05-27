@@ -40,22 +40,30 @@ fi
 
 server_setup_detected="false"
 secrets_env_path="null"
-# Check Luke's server first, then generic ~/agents-cc locally
+# Local check first. Remote probe is opt-in via CHECK_SERVER=1 and only runs if
+# the user has supplied MANAGED_AGENTS_SERVER_HOST + MANAGED_AGENTS_SSH_KEY
+# (the same env vars the install-server-glue.sh / link-to-server.sh scripts use).
+# MANAGED_AGENTS_SERVER_USER defaults to "ubuntu". No hardcoded hosts.
 if [ -f "$HOME/agents-cc/shared/secrets.env" ]; then
   server_setup_detected="true"
   secrets_env_path="\"$HOME/agents-cc/shared/secrets.env\""
-elif [ "${CHECK_SERVER:-0}" = "1" ] && command -v ssh >/dev/null 2>&1; then
+elif [ "${CHECK_SERVER:-0}" = "1" ] \
+     && [ -n "${MANAGED_AGENTS_SERVER_HOST:-}" ] \
+     && [ -n "${MANAGED_AGENTS_SSH_KEY:-}" ] \
+     && command -v ssh >/dev/null 2>&1; then
+  remote_user="${MANAGED_AGENTS_SERVER_USER:-ubuntu}"
+  remote_target="${remote_user}@${MANAGED_AGENTS_SERVER_HOST}"
   # Opt-in remote check. SSH ConnectTimeout alone is unreliable over Tailscale,
   # so also guard with a background-kill wall-clock timeout.
   ( ssh -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=no \
-      -i ~/.ssh/clawd-key.pem ubuntu@100.119.119.120 \
+      -i "$MANAGED_AGENTS_SSH_KEY" "$remote_target" \
       'test -f ~/agents-cc/shared/secrets.env' >/dev/null 2>&1 ) &
   SSH_PID=$!
   ( sleep 5 && kill -9 $SSH_PID 2>/dev/null ) &
   WATCHDOG_PID=$!
   if wait $SSH_PID 2>/dev/null; then
     server_setup_detected="true"
-    secrets_env_path="\"ubuntu@100.119.119.120:~/agents-cc/shared/secrets.env\""
+    secrets_env_path="\"${remote_target}:~/agents-cc/shared/secrets.env\""
   fi
   kill $WATCHDOG_PID 2>/dev/null || true
 fi

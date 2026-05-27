@@ -1,13 +1,13 @@
 {
   "name": "managed-agents-setup",
   "version": "1.1.0",
-  "description": "Zero-to-production Anthropic Managed Agents + Routines setup. Pairs with /ai-ops-architect (orchestrator) and /n8n (workflow runtime).",
+  "description": "Zero-to-production Anthropic Managed Agents + Routines setup. Pairs with /ai-ops-architect (orchestrator) and the optional sibling /n8n (workflow runtime — may not be present; routing degrades gracefully if missing).",
   "author": {
-    "name": "lukeselr",
-    "email": "luke@selrgroup.com.au"
+    "name": "selr-workshop",
+    "email": "workshop@selrai.com.au"
   },
-  "homepage": "https://github.com/lukeselr/managed-agents-setup",
-  "repository": "https://github.com/lukeselr/managed-agents-setup.git",
+  "homepage": "https://github.com/selr-workshop/managed-agents-setup",
+  "repository": "https://github.com/selr-workshop/managed-agents-setup.git",
   "license": "UNLICENSED",
   "keywords": [
     "anthropic",
@@ -23,6 +23,7 @@
   "commands": "./commands",
   "_meta": {
     "depends_on_skills": ["ai-ops-architect"],
+    "recommended_skills": ["n8n"],
     "depends_on_binaries": ["claude", "ant", "python3", "bash", "jq", "gh"],
     "prereqs": {
       "anthropic_account": true,
@@ -33,7 +34,7 @@
       "4-env", "5-agent", "6-routine", "7-handoff"
     ],
     "publishing": {
-      "current": "private",
+      "current": "public",
       "workshop_release_gate": "quality-bar must pass before mirror to workshop org"
     }
   }

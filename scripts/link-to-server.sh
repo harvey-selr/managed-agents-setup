@@ -3,10 +3,41 @@
 # Copies API key to server, adds call_managed_agent helper to run-agent.sh.
 #
 # Requires: server-setup already installed (~/agents-cc on server).
+#
+# Env vars (set in caller shell or .env):
+#   MANAGED_AGENTS_SERVER_HOST   — IP or hostname
+#   MANAGED_AGENTS_SERVER_USER   — SSH user (default "ubuntu")
+#   MANAGED_AGENTS_SSH_KEY       — path to SSH private key
+#   ANTHROPIC_API_KEY            — your Anthropic API key
+#
+# Legacy SSH_HOST / SSH_KEY are honoured if set.
+
 set -euo pipefail
 
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/clawd-key.pem}"
-SSH_HOST="${SSH_HOST:-ubuntu@100.119.119.120}"
+SERVER_HOST="${MANAGED_AGENTS_SERVER_HOST:-}"
+SERVER_USER="${MANAGED_AGENTS_SERVER_USER:-ubuntu}"
+SSH_KEY="${MANAGED_AGENTS_SSH_KEY:-${SSH_KEY:-}}"
+
+if [[ -z "${SSH_HOST:-}" && -n "$SERVER_HOST" ]]; then
+  SSH_HOST="${SERVER_USER}@${SERVER_HOST}"
+fi
+
+if [[ -z "${SSH_HOST:-}" || -z "$SSH_KEY" ]]; then
+  cat >&2 <<MSG
+[skip] link-to-server.sh is the optional add-on that wires Managed Agents into
+       your existing Ubuntu server. To run it, set these env vars first:
+
+         export MANAGED_AGENTS_SERVER_HOST=<your-server-ip-or-hostname>
+         export MANAGED_AGENTS_SERVER_USER=ubuntu          # or your SSH user
+         export MANAGED_AGENTS_SSH_KEY=\$HOME/.ssh/<your-key>.pem
+         export ANTHROPIC_API_KEY=<your-anthropic-api-key>
+
+       (Claude: if you are driving this install, ask the user for the SSH host,
+        user, and key path before re-running. Skip this script entirely if the
+        user has no VPS — the rest of the kit works without one.)
+MSG
+  exit 0
+fi
 
 : "${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY not set}"
 

@@ -1,6 +1,6 @@
 # Installing managed-agents-setup
 
-> Public skill. Pairs with `/ai-ops-architect` and `/n8n`. Together: a workshop attendee gets from "I have a business" to "agents and workflows running" without typing a command.
+> Pairs with `/ai-ops-architect` and (optionally) `/n8n`. The `/n8n` skill may not be present on every install — if it is missing, routing degrades gracefully and the rest of this kit works standalone. Together they take a workshop attendee from "I have a business" to "agents and workflows running" without typing a command.
 
 ## What you get
 
@@ -8,7 +8,7 @@
 - 35 business-outcome presets across 8 verticals (real-estate, trades, coaches, consultants, ecommerce, agencies, prof-services, hospitality, creators) — canonical preset file
 - 25 working scripts (preflight, install, vault-seeder, mcp-bridge, create-agent/env/routine, smoke-test, killswitch, daily-cost-monitor, ...)
 - 4-tier connector strategy (Claude.ai passthrough → Rube → direct MCP → manual paste)
-- Pairs with `/ai-ops-architect` and `/n8n` — same connector strategy, same refusal rules, single source of truth for presets
+- Pairs with `/ai-ops-architect` and (optionally) `/n8n` — same connector strategy, same refusal rules, single source of truth for presets
 
 ## Prerequisites
 
@@ -21,8 +21,8 @@
 ## Install
 
 ```bash
-# Clone (private repo — gh handles auth)
-gh repo clone lukeselr/managed-agents-setup ~/.claude/skills/managed-agents-setup
+# Clone (gh handles auth if the repo is private; works for public repos too)
+gh repo clone <your-org>/managed-agents-setup ~/.claude/skills/managed-agents-setup
 
 # Make scripts executable
 chmod +x ~/.claude/skills/managed-agents-setup/scripts/*.sh

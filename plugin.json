@@ -1,12 +1,11 @@
 {
   "name": "managed-agents-setup",
   "version": "1.0.0",
-  "description": "Zero-to-production Anthropic Managed Agents + Routines setup. Pairs with /ai-ops-architect (orchestrator) and /n8n (workflow runtime).",
-  "author": "lukeselr",
+  "description": "Zero-to-production Anthropic Managed Agents + Routines setup. Pairs with /ai-ops-architect (orchestrator) and the optional sibling /n8n (workflow runtime — may not be present; routing degrades gracefully if missing).",
+  "author": "selr-workshop",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lukeselr/managed-agents-setup.git",
-    "private": true
+    "url": "https://github.com/selr-workshop/managed-agents-setup.git"
   },
   "license": "UNLICENSED",
   "keywords": [
@@ -58,6 +57,11 @@
       "gh"
     ]
   },
+  "recommended": {
+    "skills": [
+      "n8n"
+    ]
+  },
   "prereqs": {
     "anthropic_account": true,
     "claude_cli_authenticated": true
@@ -84,7 +88,7 @@
     "creators"
   ],
   "publishing": {
-    "current": "private",
+    "current": "public",
     "workshop_release_gate": "quality-bar must pass before mirror to workshop org"
   }
 }

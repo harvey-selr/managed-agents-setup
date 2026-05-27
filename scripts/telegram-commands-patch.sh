@@ -1,16 +1,54 @@
 #!/usr/bin/env bash
-# telegram-commands-patch.sh — Deploys /ma, /killswitch, /cost commands to the server's Telegram bot.
-# Builds on Luke's existing telegram-bot-v2.py (same allowlist, same auth).
+# telegram-commands-patch.sh — Deploys /ma, /killswitch, /cost commands to your
+# server's existing Telegram bot (reuses the bot's allowlist + auth).
+#
+# This is the OPTIONAL Telegram add-on. It patches an existing python bot file
+# on a server you already run. Requires the same env vars as install-server-glue.sh:
+#
+#   MANAGED_AGENTS_SERVER_HOST
+#   MANAGED_AGENTS_SERVER_USER  (default "ubuntu")
+#   MANAGED_AGENTS_SSH_KEY
+#   MANAGED_AGENTS_TARGET_UNIT  (default "telegram-bot" — systemd user unit name
+#                                of your existing bot, e.g. "telegram-bot-v2"
+#                                if that's what you named it)
+#
+# Skip this if you don't have a Telegram bot on a server.
+
 set -euo pipefail
 
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/clawd-key.pem}"
-SSH_HOST="${SSH_HOST:-ubuntu@15.134.37.81}"
+SERVER_HOST="${MANAGED_AGENTS_SERVER_HOST:-}"
+SERVER_USER="${MANAGED_AGENTS_SERVER_USER:-ubuntu}"
+SSH_KEY="${MANAGED_AGENTS_SSH_KEY:-${SSH_KEY:-}}"
+TARGET_UNIT="${MANAGED_AGENTS_TARGET_UNIT:-telegram-bot}"
+
+if [[ -z "${SSH_HOST:-}" && -n "$SERVER_HOST" ]]; then
+  SSH_HOST="${SERVER_USER}@${SERVER_HOST}"
+fi
+
+if [[ -z "${SSH_HOST:-}" || -z "$SSH_KEY" ]]; then
+  cat >&2 <<MSG
+[skip] telegram-commands-patch.sh is the optional add-on that injects /ma,
+       /killswitch, /cost commands into your existing server-side Telegram bot.
+       To run it, set:
+
+         export MANAGED_AGENTS_SERVER_HOST=<your-server-ip-or-hostname>
+         export MANAGED_AGENTS_SERVER_USER=ubuntu
+         export MANAGED_AGENTS_SSH_KEY=\$HOME/.ssh/<your-key>.pem
+         export MANAGED_AGENTS_TARGET_UNIT=<your-bot-systemd-unit-name>
+             # e.g. telegram-bot, telegram-bot-v2 — whatever your unit is called
+
+       (Claude: ask the user for the SSH host, key path, and the name of their
+        existing Telegram bot systemd user unit. Skip this if they don't have one.)
+MSG
+  exit 0
+fi
+
 SSH_CMD="ssh -o BatchMode=yes -i $SSH_KEY $SSH_HOST"
 
 TMP_EXT=$(mktemp /tmp/ma-commands-ext.py.XXXXXX)
 cat > "$TMP_EXT" <<'PY'
 """
-ma_commands.py — Managed Agents commands for telegram-bot-v2.
+ma_commands.py — Managed Agents commands for the user's Telegram bot.
 Imported by bot.py. Adds /ma, /killswitch, /killall, /cost, /agents.
 """
 import json
@@ -165,7 +203,7 @@ scp -o BatchMode=yes -i "$SSH_KEY" "$TMP_EXT" "$SSH_HOST:/home/ubuntu/agents-cc/
 rm -f "$TMP_EXT"
 
 echo "[telegram-patch] Locating bot.py and patching..."
-$SSH_CMD 'BOT_PY=$(find ~/agents-cc ~/archive 2>/dev/null -name "telegram-bot-v2.py" -o -name "bot.py" | head -1)
+$SSH_CMD 'BOT_PY=$(find ~/agents-cc ~/archive 2>/dev/null -name "telegram-bot*.py" -o -name "bot.py" | head -1)
 if [ -z "$BOT_PY" ]; then
   echo "[fatal] No telegram bot python file found"
   exit 1
@@ -208,9 +246,9 @@ else:
     print("[patched]", p)
 PY
 
-systemctl --user restart telegram-bot-v2
+systemctl --user restart '"$TARGET_UNIT"'
 sleep 3
-systemctl --user status telegram-bot-v2 --no-pager | head -5'
+systemctl --user status '"$TARGET_UNIT"' --no-pager | head -5'
 
 echo ""
 echo "[done] Test in your Telegram chat:"

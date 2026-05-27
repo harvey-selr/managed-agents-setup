@@ -43,7 +43,7 @@ Full strategy: `references/connector-strategy.md`.
 
 ## Step 4 — output style
 
-Per Luke's CLAUDE.md, scannable in 10s, max 3-5 bullets, lead with action.
+Scannable in 10s, max 3-5 bullets, lead with action.
 
 ```text
 managed-agents: <phase> done
@@ -57,7 +57,7 @@ No emojis, no spinners, no recap. Stop on success.
 ## Refusal rules
 
 - **"Build me 5 agents at once"** — refuse. Cap at 1-3 per session, force selection.
-- **"Use n8n for Luke's own infra"** — refuse per `feedback_no_n8n.md`. Route to server-cron + agents-cc instead.
+- **"Use n8n for the kit's own internal infra"** — refuse. Route to server-cron + agents-cc. (User-owned n8n workflows are still fine; this rule is about the kit's own glue.)
 - **Generic "make a Claude bot"** — refuse without a north-star outcome. Send back to `/ai-ops-architect` Phase 1 intake.
 - **Anything Xero in n8n** — hard refuse, route to existing server scripts + Xero MCP.
 - **Fabricated facts** — never invent business details, agent names, vault names, or cost figures. If unknown, ask.

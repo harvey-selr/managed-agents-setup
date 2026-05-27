@@ -12,7 +12,9 @@
 #  4. OpenRouter cost estimate (sum of agent runs × ~$0.10)
 #  5. Running sessions (>6hr alerted)
 #  6. Disk + memory
-#  7. systemd service states (closer-webhook, telegram-bot-v2, router-v2)
+#  7. systemd service states (set MANAGED_AGENTS_WATCH_UNITS="svc1 svc2 svc3"
+#     to choose which user units to probe; defaults to "webhook-server").
+#     Example: MANAGED_AGENTS_WATCH_UNITS="closer-webhook telegram-bot router"
 set -uo pipefail
 
 source "$HOME/agents-cc/shared/secrets.env" 2>/dev/null || true
@@ -75,9 +77,13 @@ for a in "${AGENT_NAMES[@]}"; do
   STATS[total_runs]=$(( ${STATS[total_runs]:-0} + OR_COUNT + OA_COUNT ))
 done
 
-# systemd health
+# systemd health — units to watch come from env, with a sensible default
+# (only the webhook server, which install-server-glue.sh always deploys).
+# Override per-server via:
+#   export MANAGED_AGENTS_WATCH_UNITS="closer-webhook telegram-bot router"
+WATCH_UNITS="${MANAGED_AGENTS_WATCH_UNITS:-webhook-server}"
 SVC_ISSUES=()
-for svc in closer-webhook telegram-bot-v2 router-v2; do
+for svc in $WATCH_UNITS; do
   STATE=$(systemctl --user is-active "$svc" 2>/dev/null || echo "unknown")
   if [ "$STATE" != "active" ]; then
     SVC_ISSUES+=("$svc: $STATE")

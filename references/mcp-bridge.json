@@ -2,7 +2,8 @@
   "_meta": {
     "version": "1.0",
     "generated": "2026-04-23",
-    "purpose": "Map every MCP connected to Luke's Claude Code to its Managed Agents (MA) equivalent.",
+    "purpose": "Map every MCP connected to the user's local Claude Code install to its Managed Agents (MA) equivalent.",
+    "path_convention": "Any '.claude/projects/-Users-<your-username>/' path below is illustrative — Claude Code keys per-project MCP config by the dashed absolute home path. mcp-bridge.sh computes the real directory dynamically from $HOME, so these strings are documentation, not literal paths the script reads.",
     "categories": {
       "A": "Auto-transferable (remote URL + static bearer, pushed automatically)",
       "B": "OAuth-required (one-shot browser auth, cannot pull token from local)",
@@ -18,11 +19,11 @@
     "ma_url": "https://services.leadconnectorhq.com/mcp/",
     "ma_url_verified": true,
     "auth_type": "static_bearer",
-    "extra_headers": {"locationId": "nNuYnWnDjcVfDq5aYUze"},
-    "local_token_source": "inline:.claude.json:mcpServers.ghl-official.headers.Authorization || keychain:ghl-pit || env:GHL_PIT_TOKEN",
+    "extra_headers": {"locationId": "<your-ghl-location-id>"},
+    "local_token_source": "inline:.claude.json:mcpServers.ghl-official.headers.Authorization || keychain:ghl-pit || env:GHL_PIT_TOKEN || env:GHL_LOCATION_ID",
     "category": "A",
     "rube_covers": false,
-    "notes": "PIT token, scoped to location nNuYnWnDjcVfDq5aYUze. Primary GHL access path."
+    "notes": "PIT token, scoped to a single GoHighLevel location. Claude: ask the user for their GHL location ID (GHL → Settings → Business Profile → Location ID) and substitute it into extra_headers.locationId before pushing to vault. Or read GHL_LOCATION_ID from secrets.env."
   },
 
   "gohighlevel-community": {
@@ -38,43 +39,43 @@
   },
 
   "supabase-agents": {
-    "mac_source": ".claude.json:projects./Users/luke.mcpServers.supabase",
+    "mac_source": ".claude.json:projects./Users/USER.mcpServers.supabase",
     "mac_type": "stdio",
-    "ma_url": "https://mcp.supabase.com/mcp?project_ref=sjvayyxstbwbxigymjav",
+    "ma_url": "https://mcp.supabase.com/mcp?project_ref=<your-supabase-project-ref>",
     "ma_url_verified": true,
     "auth_type": "static_bearer",
-    "local_token_source": "inline:.claude.json:supabase.args (anon key) || env:SUPABASE_SERVICE_ROLE_KEY (preferred for MA)",
+    "local_token_source": "inline:.claude.json:supabase.args (anon key) || env:SUPABASE_SERVICE_ROLE_KEY (preferred for MA) || env:SUPABASE_PROJECT_REF",
     "category": "A",
     "rube_covers": false,
-    "notes": "Local uses anon key via stdio. MA should use SERVICE ROLE key (server-side) for full agent capability. Prompt Luke if service role not in keychain."
+    "notes": "Local uses anon key via stdio. MA should use SERVICE ROLE key (server-side) for full agent capability. Claude: ask the user for their Supabase project ref (the short string in their dashboard URL) and substitute it into ma_url. If the service role key is not in the keychain, prompt the user."
   },
 
   "supabase-content-engine": {
     "mac_source": "memory:content-engine-supabase.md",
     "mac_type": "stdio",
-    "ma_url": "https://mcp.supabase.com/mcp?project_ref=luzqhkwxyagcmxnmooif",
+    "ma_url": "https://mcp.supabase.com/mcp?project_ref=<your-second-supabase-project-ref>",
     "ma_url_verified": true,
     "auth_type": "static_bearer",
     "local_token_source": "keychain:supabase-content-engine-service-role || env:SUPABASE_CONTENT_ENGINE_SERVICE_KEY",
     "category": "A",
     "rube_covers": false,
-    "notes": "Second Supabase project (dedicated content engine)."
+    "notes": "Example second Supabase project entry. Delete this block if you only have one Supabase project; or duplicate and rename it for any number of additional projects."
   },
 
   "framer": {
-    "mac_source": ".claude.json:projects./Users/luke.mcpServers.framer-mcp",
+    "mac_source": ".claude.json:projects./Users/USER.mcpServers.framer-mcp",
     "mac_type": "http",
-    "ma_url": "https://mcp.unframer.co/mcp?id=3640a5fe5ac76dad06ddec1f88448614814f05688e4e3796e4d23a84f1515571&secret=uQ1qmVsxbSsOyWgg63kpMJ6Nm2bktmbr",
+    "ma_url": "https://mcp.unframer.co/mcp?id=<your-framer-id>&secret=<your-framer-secret>",
     "ma_url_verified": true,
     "auth_type": "url_embedded",
     "local_token_source": "inline:framer-mcp.url",
     "category": "A",
     "rube_covers": false,
-    "notes": "Secret embedded in URL. Push full URL as-is; MA does not add Authorization header."
+    "notes": "Secret is embedded in the URL itself; there is no separate Authorization header. Claude: read the full ma_url out of the user's local Framer MCP config (~/.claude.json under mcpServers.framer-mcp.url, or wherever they put it) and push that exact URL into the vault. Do NOT prompt the user for the id/secret separately — copy the whole URL."
   },
 
   "rube": {
-    "mac_source": ".claude.json:projects./Users/luke.mcpServers.rube",
+    "mac_source": ".claude.json:projects./Users/USER.mcpServers.rube",
     "mac_type": "http",
     "ma_url": "https://rube.app/mcp",
     "ma_url_verified": true,
@@ -86,7 +87,7 @@
   },
 
   "notebooklm": {
-    "mac_source": ".claude.json:projects./Users/luke.mcpServers.notebooklm",
+    "mac_source": ".claude.json:projects./Users/USER.mcpServers.notebooklm",
     "mac_type": "stdio",
     "ma_url": null,
     "ma_url_verified": false,
@@ -97,7 +98,7 @@
   },
 
   "stitch-mcp": {
-    "mac_source": ".claude.json:projects./Users/luke.mcpServers.stitch-mcp",
+    "mac_source": ".claude.json:projects./Users/USER.mcpServers.stitch-mcp",
     "mac_type": "stdio",
     "ma_url": null,
     "ma_url_verified": false,
@@ -130,16 +131,16 @@
   },
 
   "meta-ads": {
-    "mac_source": ".mcp.json:meta-ads AND .claude/projects/-Users-luke/.mcp.json:meta-ads",
+    "mac_source": ".mcp.json:meta-ads AND .claude/projects/-Users-USER/.mcp.json:meta-ads",
     "mac_type": "stdio",
     "ma_url": "https://mcp.pipeboard.co/meta-ads-mcp",
     "ma_url_verified": false,
     "auth_type": "static_bearer",
     "local_token_source": "inline:.mcp.json:meta-ads.env.META_ACCESS_TOKEN",
-    "local_extra": {"META_AD_ACCOUNT_ID": "act_491282504733048"},
+    "local_extra": {"META_AD_ACCOUNT_ID": "<your-meta-ad-account-id e.g. act_1234567890>"},
     "category": "A",
     "rube_covers": false,
-    "notes": "FLAGGED: pipeboard.co/meta-ads is the known remote deployment. Verify before production. Long-lived token in local env — safe to push."
+    "notes": "FLAGGED: pipeboard.co/meta-ads is the known remote deployment. Verify before production. Long-lived token in local env — safe to push. Claude: ask the user for their Meta Ad Account ID (starts with 'act_') and replace the placeholder in local_extra before pushing to vault."
   },
 
   "manychat": {
@@ -151,7 +152,7 @@
     "local_token_source": "keychain:manychat-api-key || env:MANYCHAT_API_KEY",
     "category": "D",
     "rube_covers": false,
-    "notes": "FLAGGED: no public remote ManyChat MCP URL found. Options: (1) deploy fabienbutz/manychat-mcp as HTTP on AWS server (Luke's 100.110.119.111), (2) use ManyChat REST directly via Rube custom tool. Stays local for now."
+    "notes": "FLAGGED: no public remote ManyChat MCP URL found. Options: (1) deploy fabienbutz/manychat-mcp as HTTP on your own AWS/VPS box (set the MANAGED_AGENTS_SERVER_HOST env var; see scripts/README.md), (2) use ManyChat REST directly via Rube custom tool. Stays local for now."
   },
 
   "apify": {
@@ -186,7 +187,7 @@
     "auth_type": "n/a",
     "category": "C",
     "rube_covers": false,
-    "notes": "Local Python MCP at /Users/luke/mcp-servers/mcp-viral-transformer. Would need server deployment."
+    "notes": "Local Python MCP at /Users/USER/mcp-servers/mcp-viral-transformer. Would need server deployment."
   },
 
   "social-trends-local": {
@@ -214,19 +215,19 @@
   },
 
   "n8n": {
-    "mac_source": ".claude/projects/-Users-luke/.mcp.json:n8n",
+    "mac_source": ".claude/projects/-Users-USER/.mcp.json:n8n",
     "mac_type": "stdio",
-    "ma_url": "https://selrai.app.n8n.cloud/mcp",
+    "ma_url": "https://<your-n8n-subdomain>.app.n8n.cloud/mcp",
     "ma_url_verified": false,
     "auth_type": "static_bearer",
-    "local_token_source": "inline:.claude/projects/-Users-luke/.mcp.json:n8n.env.N8N_API_KEY",
+    "local_token_source": "inline:.claude/projects/-Users-USER/.mcp.json:n8n.env.N8N_API_KEY || env:N8N_INSTANCE_HOST + env:N8N_API_KEY",
     "category": "A",
     "rube_covers": false,
-    "notes": "FLAGGED: n8n-mcp is stdio locally. Luke's n8n cloud instance may expose /mcp via community node. Test URL. If 404, deploy n8n-mcp HTTP shim on AWS."
+    "notes": "FLAGGED: n8n-mcp is stdio locally. Set N8N_INSTANCE_HOST=<your-subdomain>.app.n8n.cloud before running mcp-bridge.sh. Claude: ask the user for their n8n cloud subdomain. If their instance doesn't expose /mcp via community node, the URL will 404 — fall back to deploying n8n-mcp as an HTTP shim on the user's own server."
   },
 
-  "xero-selrai": {
-    "mac_source": ".claude/projects/-Users-luke/.mcp.json:xero-selrai",
+  "xero-primary": {
+    "mac_source": ".claude/projects/-Users-USER/.mcp.json:xero-primary",
     "mac_type": "stdio",
     "ma_url": null,
     "ma_url_verified": false,
@@ -234,23 +235,11 @@
     "local_token_source": "oauth_flow + client_id/secret in .mcp.json",
     "category": "B",
     "rube_covers": false,
-    "notes": "Xero OAuth2 with refresh. MA needs mcp_oauth block with client_id, client_secret, refresh_token, token_endpoint. Use xero-mcp-setup skill for one-shot flow."
-  },
-
-  "xero-heka": {
-    "mac_source": ".claude/projects/-Users-luke/.mcp.json:xero-heka",
-    "mac_type": "stdio",
-    "ma_url": null,
-    "ma_url_verified": false,
-    "auth_type": "oauth2_refresh",
-    "local_token_source": "oauth_flow",
-    "category": "B",
-    "rube_covers": false,
-    "notes": "Second Xero tenant (Heka Corp). Separate vault entry."
+    "notes": "Xero OAuth2 with refresh. MA needs mcp_oauth block with client_id, client_secret, refresh_token, token_endpoint. Use the xero-mcp-setup skill for the one-shot flow. Duplicate this block (with a new key like 'xero-second-tenant') if the user manages multiple Xero tenants — each tenant is a separate vault entry."
   },
 
   "loom-transcript": {
-    "mac_source": ".claude/projects/-Users-luke/.mcp.json:loom-transcript",
+    "mac_source": ".claude/projects/-Users-USER/.mcp.json:loom-transcript",
     "mac_type": "stdio",
     "ma_url": null,
     "ma_url_verified": false,
@@ -352,12 +341,12 @@
   "claude-ai-native-n8n": {
     "mac_source": "claude.ai-native (mcp__claude_ai_n8n__*)",
     "mac_type": "remote-oauth",
-    "ma_url": "https://selrai.app.n8n.cloud/mcp",
+    "ma_url": "https://<your-n8n-subdomain>.app.n8n.cloud/mcp",
     "ma_url_verified": false,
     "auth_type": "mcp_oauth",
     "category": "B",
     "rube_covers": false,
-    "notes": "Duplicate of 'n8n' entry above — pick one path."
+    "notes": "Duplicate of 'n8n' entry above — pick one path. Same N8N_INSTANCE_HOST env var applies."
   },
 
   "plugin-atlassian": {
@@ -423,7 +412,7 @@
     "auth_type": "mcp_oauth",
     "category": "B",
     "rube_covers": false,
-    "notes": "SumUp MCP — check if Luke actually uses this. May drop."
+    "notes": "SumUp MCP — drop this entry unless the user actually uses SumUp."
   },
 
   "plugin-supabase-native": {

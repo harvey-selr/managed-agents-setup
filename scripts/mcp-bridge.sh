@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # mcp-bridge.sh — Push local Claude Code MCP configs into Managed Agents vaults.
 #
-# Reads: /Users/luke/.claude/skills/managed-agents-setup/references/mcp-bridge.json
-# Writes: ~/.claude/managed-agents/bridge-log.json (idempotent)
+# Reads:   $HOME/.claude/skills/managed-agents-setup/references/mcp-bridge.json
+#          (override with MANIFEST=/path/to/mcp-bridge.json if installed elsewhere)
+# Writes:  ~/.claude/managed-agents/bridge-log.json (idempotent)
 # Depends: jq, anthropic CLI (installed via install-cli.sh), security (macOS keychain)
 #
 # Usage:
@@ -10,13 +11,13 @@
 #
 # Behavior:
 #   A (auto-transferable): pulls token, pushes to vault via `anthropic agents vaults update`
-#   B (OAuth required):   prints the OAuth URL + one-shot command for Luke
+#   B (OAuth required):   prints the OAuth URL + one-shot command for the user to run
 #   C (stdio/local only): logs "stays local"
 #   D (redundant):        logs "covered by Rube, skipping"
 
 set -euo pipefail
 
-MANIFEST="/Users/luke/.claude/skills/managed-agents-setup/references/mcp-bridge.json"
+MANIFEST="${MANIFEST:-$HOME/.claude/skills/managed-agents-setup/references/mcp-bridge.json}"
 LOG_DIR="$HOME/.claude/managed-agents"
 LOG_FILE="$LOG_DIR/bridge-log.json"
 SECRETS_ENV="$HOME/.claude/managed-agents/secrets.env"
@@ -139,7 +140,7 @@ jq -r 'to_entries[] | select(.key != "_meta") | .key' "$MANIFEST" | while read -
     A)
       # Auto-transferable
       if [[ -z "$ma_url" ]]; then
-        log_result "$name" "BLOCKED" "A" "no ma_url in manifest — flag for Luke"
+        log_result "$name" "BLOCKED" "A" "no ma_url in manifest — flag for the user to fill in"
         continue
       fi
 
@@ -151,7 +152,9 @@ jq -r 'to_entries[] | select(.key != "_meta") | .key' "$MANIFEST" | while read -
             token="$(jq -r '.mcpServers["ghl-official"].headers.Authorization | sub("^Bearer "; "")' ~/.claude.json 2>/dev/null)"
             ;;
           supabase-agents)
-            token="$(jq -r '.projects["/Users/luke"].mcpServers.supabase.args[4]' ~/.claude.json 2>/dev/null)"
+            # Claude Code keys per-project MCP config by absolute home path.
+            # Resolve dynamically from $HOME so this works for any user.
+            token="$(jq -r --arg home "$HOME" '.projects[$home].mcpServers.supabase.args[4] // empty' ~/.claude.json 2>/dev/null)"
             ;;
           framer)
             token="url-embedded"  # no separate token
@@ -160,7 +163,10 @@ jq -r 'to_entries[] | select(.key != "_meta") | .key' "$MANIFEST" | while read -
             token="$(jq -r '.mcpServers["meta-ads"].env.META_ACCESS_TOKEN' ~/.mcp.json 2>/dev/null)"
             ;;
           n8n)
-            token="$(jq -r '.mcpServers.n8n.env.N8N_API_KEY' ~/.claude/projects/-Users-luke/.mcp.json 2>/dev/null)"
+            # Claude Code projects live under ~/.claude/projects/-<dashed-home-path>/
+            # Build that directory name from $HOME at runtime.
+            proj_dir="$HOME/.claude/projects/-$(echo "$HOME" | sed 's|^/||; s|/|-|g')"
+            token="$(jq -r '.mcpServers.n8n.env.N8N_API_KEY // empty' "$proj_dir/.mcp.json" 2>/dev/null)"
             ;;
         esac
       fi
